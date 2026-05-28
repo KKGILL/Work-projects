@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCM Analyst Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0c0e14; --surface:#13151e; --surface2:#1a1d28; --border:#252836;
+  --text:#e8eaf0; --muted:#6b7280; --green:#3dd68c; --gold:#e8b84b;
+  --red:#f05c5c; --orange:#f97316;
+  --t1:#4f8ef7; --t2:#7c5cfc; --t3:#3dd68c; --t4:#f97316; --t5:#e8b84b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden}
+
+/* LOCK */
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;background-image:radial-gradient(ellipse at 20% 50%,rgba(79,142,247,.08),transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(124,92,252,.08),transparent 60%)}
+.lcard{background:var(--surface);border:1px solid var(--border);padding:56px 64px;max-width:420px;width:100%;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.llogo{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;letter-spacing:-.5px;margin-bottom:8px}
+.llogo span{color:var(--t1)}
+.lsub{color:var(--muted);font-size:12px;margin-bottom:40px;letter-spacing:.05em;text-transform:uppercase}
+.llbl{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.linput{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:12px 16px;outline:none;letter-spacing:.05em;transition:border-color .2s}
+.linput:focus{border-color:var(--t1)}
+.lbtn{width:100%;margin-top:20px;padding:14px;background:var(--t1);border:none;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:opacity .2s}
+.lbtn:hover{opacity:.85}
+.lerr{color:var(--red);font-size:12px;margin-top:10px;display:none}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:56px;flex-shrink:0}
+.hlogo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.hlogo span{color:var(--t1)}
+.hright{font-size:11px;color:var(--muted);letter-spacing:.08em}
+
+/* TABS */
+.tabbar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 24px;gap:2px;overflow-x:auto}
+.tab{padding:0 18px;height:48px;background:none;border:none;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:7px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;letter-spacing:.04em}
+.tab:hover{color:var(--text)}
+.tab.on[data-t="0"]{border-bottom-color:var(--t1);color:var(--t1)}
+.tab.on[data-t="1"]{border-bottom-color:var(--t2);color:var(--t2)}
+.tab.on[data-t="2"]{border-bottom-color:var(--t3);color:var(--t3)}
+.tab.on[data-t="3"]{border-bottom-color:var(--t4);color:var(--t4)}
+.tab.on[data-t="4"]{border-bottom-color:var(--t5);color:var(--t5)}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tab[data-t="0"] .tdot{background:var(--t1)}
+.tab[data-t="1"] .tdot{background:var(--t2)}
+.tab[data-t="2"] .tdot{background:var(--t3)}
+.tab[data-t="3"] .tdot{background:var(--t4)}
+.tab[data-t="4"] .tdot{background:var(--t5)}
+
+/* PANELS */
+.panel{display:none;flex:1;padding:32px;overflow-y:auto;flex-direction:column;gap:20px}
+.panel.on{display:flex}
+
+/* SHARED */
+.ptitle{font-family:'Syne',sans-serif;font-weight:700;font-size:22px;letter-spacing:-.3px;margin-bottom:4px}
+.pdesc{color:var(--muted);font-size:12px;line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--border);padding:24px}
+.clbl{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.flbl{font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase}
+input[type=text],textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:12px 14px;outline:none;width:100%;resize:vertical;transition:border-color .2s;line-height:1.6}
+input[type=text]:focus,textarea:focus{border-color:var(--t1)}
+.btn{padding:11px 24px;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.b1{background:var(--t1);color:#fff}
+.b2{background:var(--t2);color:#fff}
+.b3{background:var(--t3);color:#0c0e14}
+.b4{background:var(--t4);color:#fff}
+.bghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.outbox{background:var(--bg);border:1px solid var(--border);padding:20px;font-size:13px;line-height:1.8;min-height:120px;white-space:pre-wrap;font-family:'DM Mono',monospace}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.spin2{border:2px solid rgba(0,0,0,.2);border-top-color:#0c0e14}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pulse{animation:pu 1.5s ease-in-out infinite;color:var(--muted)}
+@keyframes pu{0%,100%{opacity:.4}50%{opacity:1}}
+.filedrop{border:1px dashed var(--border);padding:24px;text-align:center;cursor:pointer;transition:border-color .2s;position:relative}
+.filedrop:hover,.filedrop.drag{border-color:var(--t1)}
+.filedrop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filedrop-txt{font-size:12px;color:var(--muted)}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fitem{font-size:11px;color:var(--green)}
+.fitem::before{content:"✓  "}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:768px){.twocol{grid-template-columns:1fr}}
+.rowflex{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cbtn{padding:6px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer}
+.cbtn:hover{color:var(--text)}
+.chip{padding:10px 14px;border:1px solid var(--border);background:var(--bg);font-size:11px;color:var(--muted);cursor:pointer;text-align:center;transition:all .2s;letter-spacing:.04em}
+.chip:hover{border-color:var(--t1);color:var(--text)}
+.chip.on{border-color:var(--t1);background:rgba(79,142,247,.12);color:var(--t1)}
+.chipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;margin-bottom:16px}
+.tchip{padding:5px 10px;border:1px solid var(--border);background:var(--bg);font-size:10px;color:var(--muted);cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .15s}
+.tchip:hover{border-color:var(--t4);color:var(--t4)}
+.tchip.on{border-color:var(--t4);background:rgba(249,115,22,.1);color:var(--t4)}
+.tchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rfl{display:flex;flex-direction:column;gap:6px}
+.rfi{display:flex;align-items:center;gap:10px}
+.rfc{width:16px;height:16px;accent-color:var(--t1);cursor:pointer}
+.rft{font-size:12px;color:var(--muted)}
+.infogrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.infogrid{grid-template-columns:1fr}}
+.icard{background:var(--surface);border:1px solid var(--border);padding:20px}
+.ictitle{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:8px}
+.icbody{font-size:12px;color:var(--muted);line-height:1.7}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lcard">
+    <div class="llogo">TCM<span>.</span>Analyst</div>
+    <div class="lsub">Internal Research Platform &middot; Restricted Access</div>
+    <div class="llbl">Access Password</div>
+    <input type="password" id="pwin" class="linput" placeholder="Enter password" autocomplete="off">
+    <div id="pwerr" class="lerr">Incorrect password. Please try again.</div>
+    <button class="lbtn" id="pwbtn">Authenticate &rarr;</button>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="hlogo">TCM<span>.</span>Analyst</div>
+    <div class="hright">Internal Platform &middot; Confidential</div>
+  </header>
+  <div class="tabbar">
+    <button class="tab on" data-t="0"><span class="tdot"></span>DD Questionnaire Builder</button>
+    <button class="tab" data-t="1"><span class="tdot"></span>CAMEL Credit Memo</button>
+    <button class="tab" data-t="2"><span class="tdot"></span>PAF Mapping Assistant</button>
+    <button class="tab" data-t="3"><span class="tdot"></span>Negative News Analyzer</button>
+    <button class="tab" data-t="4"><span class="tdot"></span>About</button>
+  </div>
+
+  <!-- TAB 0: DDQ -->
+  <div class="panel on" id="p0">
+    <div>
+      <div class="ptitle" style="color:var(--t1)">DD Questionnaire Builder</div>
+      <div class="pdesc">Generates structured Due Diligence Inforequests. Follows standard template formatting with real examples embedded. Never provides answers — only generates questions.</div>
+    </div>
+    <div class="twocol">
+      <div class="card">
+        <div class="clbl">Counterparty Details</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div><div class="flbl">Counterparty Name</div><input type="text" id="dd_name" placeholder="e.g. Soci&eacute;t&eacute; G&eacute;n&eacute;rale, Republic of Kenya&hellip;"></div>
+          <div><div class="flbl">Additional Context <span style="opacity:.5;font-size:10px">(optional)</span></div><textarea id="dd_ctx" rows="3" placeholder="Financial stress indicators, ratings, specific focus areas&hellip;"></textarea></div>
+          <div><div class="flbl">Date for Questionnaire</div><input type="text" id="dd_date" placeholder="e.g. July 30, 2025"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clbl">Counterparty Engine</div>
+        <div class="chipgrid" id="eng_grid">
+          <div class="chip" data-e="Corporate">Corporate</div>
+          <div class="chip" data-e="Bank">Bank</div>
+          <div class="chip" data-e="Development Bank">Development Bank</div>
+          <div class="chip" data-e="Sovereign">Sovereign / MoF</div>
+          <div class="chip" data-e="Sovereign Wealth Fund">Sovereign Wealth Fund</div>
+          <div class="chip" data-e="Guarantee Fund">Guarantee Fund</div>
+          <div class="chip" data-e="Agri/Commodities Corporate">Agri / Commodities</div>
+          <div class="chip" data-e="Energy/Oil & Gas Corporate">Energy / O&amp;G</div>
+          <div class="chip" data-e="Infrastructure/Concessions Corporate">Infra / Concessions</div>
+          <div class="chip" data-e="Other">Other (Adaptive)</div>
+        </div>
+        <div class="clbl" style="margin-top:16px">Red-Flag Triggers <span style="opacity:.5;font-size:10px">(select all that apply)</span></div>
+        <div class="rfl">
+          <div class="rfi"><input type="checkbox" class="rfc" value="financial stress / deteriorating ratios"><span class="rft">Financial stress / deteriorating ratios</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="payment arrears or debt restructuring"><span class="rft">Payment arrears / debt restructuring</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="rising leverage and liquidity issues"><span class="rft">Rising leverage / liquidity issues</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="political or geopolitical risk"><span class="rft">Political / geopolitical risk</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="operational incidents or governance concerns"><span class="rft">Operational incidents / governance concerns</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="ESG or regulatory investigations"><span class="rft">ESG / regulatory investigations</span></div>
+          <div class="rfi"><input type="checkbox" class="rfc" value="asset quality deterioration (for banks)"><span class="rft">Asset quality deterioration (banks)</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rowflex">
+      <button class="btn b1" id="ddbtn"><span id="ddsp" style="display:none" class="spin"></span>Generate Questionnaire</button>
+      <button class="btn bghost" onclick="clearDD()">Clear</button>
+    </div>
+    <div class="card" id="ddout" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="clbl" style="margin-bottom:0">Generated Questionnaire</div>
+        <div style="display:flex;gap:8px">
+          <button class="cbtn" onclick="copyEl('ddtxt')">Copy</button>
+          <button class="cbtn" id="dddocxbtn" style="color:var(--t1);border-color:var(--t1)">&#8595; Download .docx</button>
+        </div>
+      </div>
+      <div class="outbox" id="ddtxt"></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: CAMEL -->
+  <div class="panel" id="p1">
+    <div>
+      <div class="ptitle" style="color:var(--t2)">CAMEL Credit Memo Builder</div>
+      <div class="pdesc">Automated QIB-style credit note. Upload rating PDFs and the Excel extract, specify the bank name, and receive a structured Macro &rarr; Banking System &rarr; Bank Write-Up credit note.</div>
+    </div>
+    <div class="twocol">
+      <div class="card">
+        <div class="clbl">File Uploads</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div><div class="flbl">Sovereign Rating PDF</div><div class="filedrop"><input type="file" accept=".pdf,.txt" onchange="addFile(this,'sf')"><div class="filedrop-txt">Drop sovereign rating PDF here</div><div class="flist" id="sf"></div></div></div>
+          <div><div class="flbl">Bank Rating PDF(s)</div><div class="filedrop"><input type="file" accept=".pdf,.txt" multiple onchange="addFile(this,'bf')"><div class="filedrop-txt">Drop bank rating PDF(s) here</div><div class="flist" id="bf"></div></div></div>
+          <div><div class="flbl">Banking System Outlook <span style="opacity:.5;font-size:10px">(optional)</span></div><div class="filedrop"><input type="file" accept=".pdf,.txt" onchange="addFile(this,'bsof')"><div class="filedrop-txt">Drop BSO PDF here</div><div class="flist" id="bsof"></div></div></div>
+          <div><div class="flbl">Single Name Excel / CSV</div><div class="filedrop"><input type="file" accept=".csv,.xlsx,.xls" onchange="addFile(this,'xf')"><div class="filedrop-txt">Drop Excel / CSV extract here</div><div class="flist" id="xf"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clbl">Configuration</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div><div class="flbl">Bank Name</div><input type="text" id="c_bank" placeholder="e.g. Qatar National Bank&hellip;"></div>
+          <div><div class="flbl">Country</div><input type="text" id="c_country" placeholder="e.g. Qatar, Kuwait&hellip;"></div>
+          <div><div class="flbl">Additional Notes / Data <span style="opacity:.5;font-size:10px">(optional)</span></div><textarea id="c_notes" rows="4" placeholder="Paste key metrics or excerpts if files unavailable&hellip;"></textarea></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="nobso" style="width:auto;accent-color:var(--t2)"><span style="font-size:12px;color:var(--muted)">No Banking System Outlook available</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rowflex">
+      <button class="btn b2" id="cbtn"><span id="csp" style="display:none" class="spin"></span>Generate Credit Note</button>
+      <button class="btn bghost" onclick="clearC()">Clear</button>
+    </div>
+    <div class="card" id="cout" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="clbl" style="margin-bottom:0">Credit Note Output</div>
+        <button class="cbtn" onclick="copyEl('ctxt')">Copy</button>
+      </div>
+      <div class="outbox" id="ctxt"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAF -->
+  <div class="panel" id="p2">
+    <div>
+      <div class="ptitle" style="color:var(--t3)">PAF Mapping Assistant</div>
+      <div class="pdesc">Maps PAF Word document content into the Risk Review Excel template. Generates concise review text per cell with confidence scoring (High / Medium / Low).</div>
+    </div>
+    <div class="twocol">
+      <div class="card">
+        <div class="clbl">PAF Document</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div><div class="flbl">Paste PAF Text</div><textarea id="paf_txt" rows="8" placeholder="Paste full PAF text here (Description, Trade Flow, Risk sections A-L, Country Risk)&hellip;"></textarea></div>
+          <div><div class="flbl">Or Upload PAF File</div><div class="filedrop"><input type="file" accept=".docx,.doc,.pdf,.txt" onchange="addFile(this,'pf')"><div class="filedrop-txt">Drop PAF .docx / .pdf here</div><div class="flist" id="pf"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clbl">Configuration</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div><div class="flbl">PAF Code / Name</div><input type="text" id="paf_code" placeholder="e.g. PAF 20.197 &ndash; HST LC Repayment Kuwait"></div>
+          <div><div class="flbl">Risk Review Excel Template <span style="opacity:.5;font-size:10px">(optional)</span></div><div class="filedrop"><input type="file" accept=".xlsx,.xls" onchange="addFile(this,'pxf')"><div class="filedrop-txt">Drop Risk Review .xlsx here</div><div class="flist" id="pxf"></div></div></div>
+          <div><div class="flbl">Target Cell Range</div><input type="text" id="paf_range" value="PAF Review!D28:D43" placeholder="PAF Review!D28:D43"></div>
+          <div><div class="flbl">Reviewer Name <span style="opacity:.5;font-size:10px">(optional)</span></div><input type="text" id="paf_rev" placeholder="e.g. Verena Jourdain"></div>
+          <div><div class="flbl">Focus Areas <span style="opacity:.5;font-size:10px">(optional)</span></div><textarea id="paf_focus" rows="2" placeholder="Specific areas to highlight&hellip;"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="rowflex">
+      <button class="btn b3" id="pbtn"><span id="psp" style="display:none" class="spin spin2"></span>Generate PAF Mapping</button>
+      <button class="btn bghost" onclick="clearP()">Clear</button>
+    </div>
+    <div class="card" id="pout" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="clbl" style="margin-bottom:0">Mapping Results</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:11px;color:var(--muted)"><span style="color:var(--green)">&#9632;</span> High &nbsp;<span style="color:var(--gold)">&#9632;</span> Medium &nbsp;<span style="color:var(--red)">&#9632;</span> Low</span>
+          <button class="cbtn" onclick="copyEl('ptxthidden')">Copy Text</button>
+          <button class="cbtn" id="pxlsbtn" style="color:var(--t3);border-color:var(--t3)">&#8595; Download Excel</button>
+        </div>
+      </div>
+      <div id="ptbl"></div>
+      <div class="outbox" id="ptxthidden" style="display:none;margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: NEWS -->
+  <div class="panel" id="p3">
+    <div>
+      <div class="ptitle" style="color:var(--t4)">Negative News Coverage Analyzer</div>
+      <div class="pdesc">Credit-focused negative news analysis with severity rating, source credibility weighting, rating agency monitor, and trend analysis. Covers Financial Institutions, Corporates, and Sovereigns.</div>
+    </div>
+    <div class="twocol">
+      <div class="card">
+        <div class="clbl">Counterparty</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div><div class="flbl">Counterparty Name</div><input type="text" id="n_name" placeholder="e.g. Deutsche Bank, Republic of Ghana, Glencore&hellip;"></div>
+          <div>
+            <div class="flbl">Counterparty Type</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap" id="ctype_grp">
+              <div class="chip" data-ct="Financial Institution" style="flex:1;min-width:120px">Financial Institution</div>
+              <div class="chip" data-ct="Corporate" style="flex:1;min-width:80px">Corporate</div>
+              <div class="chip" data-ct="Sovereign" style="flex:1;min-width:80px">Sovereign</div>
+            </div>
+          </div>
+          <div>
+            <div class="flbl">Time Period</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap" id="period_grp">
+              <div class="chip" data-p="last 12 months" style="flex:1">12 Months</div>
+              <div class="chip" data-p="last 6 months" style="flex:1">6 Months</div>
+              <div class="chip" data-p="last 3 months" style="flex:1">3 Months</div>
+              <div class="chip" data-p="last 24 months" style="flex:1">24 Months</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clbl">Risk Theme Focus <span style="opacity:.5;font-size:10px">(optional &mdash; leave blank for all)</span></div>
+        <div class="tchips" id="theme_grp">
+          <div class="tchip" data-th="Credit/Financial">Credit / Financial</div>
+          <div class="tchip" data-th="Legal/Regulatory">Legal / Regulatory</div>
+          <div class="tchip" data-th="ESG/Governance">ESG / Governance</div>
+          <div class="tchip" data-th="Macro/Political">Macro / Political</div>
+          <div class="tchip" data-th="Operational">Operational</div>
+          <div class="tchip" data-th="Market/Liquidity">Market / Liquidity</div>
+        </div>
+        <div style="margin-top:14px"><div class="flbl">Additional Context <span style="opacity:.5;font-size:10px">(optional)</span></div><textarea id="n_ctx" rows="3" placeholder="Known issues, recent events, specific angles&hellip;"></textarea></div>
+        <div style="margin-top:12px"><div class="flbl">Paste News Content <span style="opacity:.5;font-size:10px">(optional)</span></div><textarea id="n_paste" rows="3" placeholder="Paste raw news text or headlines for analysis&hellip;"></textarea></div>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px;padding:12px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2)">
+          <input type="checkbox" id="trend_tog" style="width:auto;accent-color:var(--t4)" checked>
+          <div><div style="font-size:11px;color:var(--t4);letter-spacing:.06em;text-transform:uppercase">Trend Analysis</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Include direction, severity shift, idiosyncratic vs systemic, key forward risk</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="rowflex">
+      <button class="btn b4" id="nbtn"><span id="nsp" style="display:none" class="spin"></span>Analyze Negative News</button>
+      <button class="btn bghost" onclick="clearN()">Clear</button>
+    </div>
+    <div class="card" id="nout" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="clbl" style="margin-bottom:0">News Analysis Report</div>
+        <div style="display:flex;gap:8px">
+          <button class="cbtn" onclick="copyEl('ntxt')">Copy</button>
+          <button class="cbtn" id="ndocxbtn" style="color:var(--t4);border-color:var(--t4)">&#8595; Download .docx</button>
+        </div>
+      </div>
+      <div class="outbox" id="ntxt"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ABOUT -->
+  <div class="panel" id="p4">
+    <div>
+      <div class="ptitle" style="color:var(--t5)">Platform Guide</div>
+      <div class="pdesc">Internal analyst tools powered by Claude AI. All outputs are AI-assisted drafts &mdash; always verify before use in official documents.</div>
+    </div>
+    <div class="infogrid">
+      <div class="icard" style="border-left:2px solid var(--t1)"><div class="ictitle" style="color:var(--t1)">DD Questionnaire Builder</div><div class="icbody">Generates DDQ Inforequests with real examples embedded for 6 counterparty types.<br><br><strong>Engines:</strong> Corporate &middot; Bank &middot; Development Bank &middot; Sovereign/MoF &middot; SWF &middot; Guarantee Fund &middot; Agri/Commodities &middot; Energy/O&amp;G &middot; Infra/Concessions &middot; Adaptive<br><br><strong>Output:</strong> Dash bullets under italic section headers. Downloadable as .docx.</div></div>
+      <div class="icard" style="border-left:2px solid var(--t2)"><div class="ictitle" style="color:var(--t2)">CAMEL Credit Memo Builder</div><div class="icbody">Automated QIB-style bank credit note.<br><br><strong>Inputs:</strong> Sovereign PDF &middot; Bank PDF(s) &middot; BSO PDF (optional) &middot; Excel/CSV extract &middot; Bank name.<br><br><strong>Output:</strong> 1. Macro Update &middot; 2. Banking System &middot; 3. Bank Write-Up (6 paragraphs) &middot; 4. Outliers (if any)</div></div>
+      <div class="icard" style="border-left:2px solid var(--t3)"><div class="ictitle" style="color:var(--t3)">PAF Mapping Assistant</div><div class="icbody">Maps PAF content to Risk Review Excel cells (D28:D43 default).<br><br><strong>Confidence:</strong> <span style="color:var(--green)">&#9679; High</span> direct match &middot; <span style="color:var(--gold)">&#9679; Medium</span> indirect &middot; <span style="color:var(--red)">&#9679; Low</span> flagged<br><br>Downloadable as colour-coded Excel file.</div></div>
+      <div class="icard" style="border-left:2px solid var(--t4)"><div class="ictitle" style="color:var(--t4)">Negative News Analyzer</div><div class="icbody">Credit-focused negative news for FIs, Corporates, Sovereigns.<br><br><strong>Features:</strong> Counterparty-specific focus areas &middot; Source credibility tiers &middot; Quantified impacts &middot; Rating Agency Monitor section &middot; Trend Analysis &middot; Watch Flags<br><br>Downloadable as .docx report.</div></div>
+      <div class="icard" style="border-left:2px solid var(--t5);grid-column:1/-1"><div class="ictitle" style="color:var(--t5)">Platform Notes</div><div class="icbody" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div>All outputs are AI-generated drafts and must be reviewed before use in any official document or approval process.<br><br><strong>Password:</strong> TCMRMG2026<br><strong>Data:</strong> No data stored outside this session. Files processed in-memory only.</div><div><strong>Model:</strong> Claude Sonnet (Anthropic) &mdash; API calls made from your browser.<br><br><strong>Modifications:</strong> Contact the platform administrator to request changes, new engines, or additional bot configurations.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var PW = "TCMRMG2026";
+var selEngine = "", selCtype = "", selPeriod = "last 12 months";
+var selThemes = [];
+var files = {};
+var lastPAFMappings = null;
+var lastNewsText = "", lastNewsName = "";
+
+// ── Auth ──────────────────────────────────────────
+function doLogin() {
+  var v = document.getElementById("pwin").value;
+  if (v === PW) {
+    document.getElementById("lock").style.display = "none";
+    var a = document.getElementById("app");
+    a.style.display = "flex";
+    a.style.flexDirection = "column";
+    a.style.minHeight = "100vh";
+  } else {
+    document.getElementById("pwerr").style.display = "block";
+    document.getElementById("pwin").value = "";
+  }
+}
+document.getElementById("pwbtn").onclick = doLogin;
+document.getElementById("pwin").onkeydown = function(e) { if (e.key === "Enter") doLogin(); };
+
+// ── Tabs ──────────────────────────────────────────
+document.querySelectorAll(".tab").forEach(function(btn) {
+  btn.onclick = function() {
+    var t = btn.getAttribute("data-t");
+    document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("on"); });
+    document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("on"); });
+    btn.classList.add("on");
+    document.getElementById("p" + t).classList.add("on");
+  };
+});
+
+// ── Engine chips (DDQ) ────────────────────────────
+document.querySelectorAll("#eng_grid .chip").forEach(function(c) {
+  c.onclick = function() {
+    document.querySelectorAll("#eng_grid .chip").forEach(function(x) { x.classList.remove("on"); });
+    c.classList.add("on");
+    selEngine = c.getAttribute("data-e");
+  };
+});
+
+// ── Counterparty type chips ───────────────────────
+document.querySelectorAll("#ctype_grp .chip").forEach(function(c) {
+  c.onclick = function() {
+    document.querySelectorAll("#ctype_grp .chip").forEach(function(x) { x.classList.remove("on"); });
+    c.classList.add("on");
+    selCtype = c.getAttribute("data-ct");
+  };
+});
+
+// ── Period chips ──────────────────────────────────
+document.querySelectorAll("#period_grp .chip").forEach(function(c) {
+  c.onclick = function() {
+    document.querySelectorAll("#period_grp .chip").forEach(function(x) { x.classList.remove("on"); });
+    c.classList.add("on");
+    selPeriod = c.getAttribute("data-p");
+  };
+});
+// default: 12 months
+(function() {
+  var d = document.querySelector("#period_grp .chip[data-p='last 12 months']");
+  if (d) d.classList.add("on");
+})();
+
+// ── Theme chips ───────────────────────────────────
+document.querySelectorAll("#theme_grp .tchip").forEach(function(c) {
+  c.onclick = function() {
+    c.classList.toggle("on");
+    var th = c.getAttribute("data-th");
+    var idx = selThemes.indexOf(th);
+    if (idx === -1) selThemes.push(th);
+    else selThemes.splice(idx, 1);
+  };
+});
+
+// ── File drops ────────────────────────────────────
+document.querySelectorAll(".filedrop").forEach(function(d) {
+  d.addEventListener("dragover", function(e) { e.preventDefault(); d.classList.add("drag"); });
+  d.addEventListener("dragleave", function() { d.classList.remove("drag"); });
+  d.addEventListener("drop", function(e) { e.preventDefault(); d.classList.remove("drag"); });
+});
+
+function addFile(inp, key) {
+  var fs = Array.from(inp.files);
+  if (!fs.length) return;
+  if (!files[key]) files[key] = [];
+  fs.forEach(function(f) {
+    var r = new FileReader();
+    r.onload = function(e) {
+      files[key].push({ name: f.name, content: e.target.result });
+      var el = document.getElementById(key);
+      if (el) el.innerHTML = files[key].map(function(x) { return "<div class='fitem'>" + x.name + "</div>"; }).join("");
+    };
+    if (f.name.match(/\.(csv|txt|docx|doc)$/i)) r.readAsText(f);
+    else r.readAsDataURL(f);
+  });
+}
+
+// ── Helpers ───────────────────────────────────────
+function setBtn(id, spId, on) {
+  document.getElementById(id).disabled = on;
+  document.getElementById(spId).style.display = on ? "inline-block" : "none";
+}
+function copyEl(id) {
+  var txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(function() {
+    var b = event.target; b.textContent = "Copied!";
+    setTimeout(function() { b.textContent = "Copy"; }, 1500);
+  });
+}
+
+async function callClaude(sys, usr, outId) {
+  var el = document.getElementById(outId);
+  el.textContent = "";
+  var res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 4096, stream: true, system: sys, messages: [{ role: "user", content: usr }] })
+  });
+  if (!res.ok) { var e = await res.json(); el.textContent = "Error: " + (e.error && e.error.message ? e.error.message : "API failed"); return ""; }
+  var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
+  while (true) {
+    var rd = await reader.read();
+    if (rd.done) break;
+    buf += dec.decode(rd.value, { stream: true });
+    var lines = buf.split("\n"); buf = lines.pop();
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (!line.startsWith("data: ")) continue;
+      var d = line.slice(6).trim();
+      if (d === "[DONE]") continue;
+      try { var p = JSON.parse(d); if (p.type === "content_block_delta" && p.delta && p.delta.text) { full += p.delta.text; el.textContent = full; } } catch(ex) {}
+    }
+  }
+  return full;
+}
+
+// ── DDQ ───────────────────────────────────────────
+var DDQ_SYS = `You are the DD Questionnaire Builder for Cargill TCM's credit and risk analysis team.
+
+ABSOLUTE RULES — NEVER VIOLATE:
+1. Output ONLY the questionnaire. Zero preamble, zero explanations, zero commentary before or after.
+2. Never answer questions. Never provide analysis. Never provide commentary.
+3. Never invent data or make assumptions about missing information.
+4. Always use professional due-diligence phrasing: "Kindly provide…", "Please clarify…", "Could you break down…", "Kindly share…", "Please provide…", "Can you please…"
+5. Produce questions only — not a table, not numbered rows, not a Q&A format.
+
+═══════════════════════════════════════
+OUTPUT FORMAT — FOLLOW EXACTLY:
+═══════════════════════════════════════
+
+[Counterparty Name] – Inforequest                [Date]
+
+*Section Title*
+
+- Question text here
+- Question text here
+
+*Section Title*
+
+- Question text here
+
+FORMATTING RULES:
+- Title line: Counterparty name + dash + "Inforequest" + tab + date (right-aligned)
+- Section headers: italic, no numbering, bold if emphasis needed
+- Questions: dash bullet, one per line, no numbering
+- One blank line between section blocks
+- No bold on question text
+
+═══════════════════════════════════════
+REAL EXAMPLES — MIRROR THESE EXACTLY
+═══════════════════════════════════════
+
+--- EXAMPLE 1: SOVEREIGN / MOF (Angola) ---
+
+Republic of Angola Questions                    September 9th, 2025
+
+*Growth / Budget / FX earnings*
+
+- Kindly provide GDP, GDP growth, fiscal deficit, inflation, current account balance/GDP, debt/GDP, government interest expense/revenues for 2024 as well as the updated forecast for 2025, 2026 and 2027.
+- Kindly provide a breakdown of full year 2024 GDP by sector. Please make sure to highlight how much is related to fossil fuels, main agricultural crops and to mining.
+- Please provide details on the budget for 2025 including headline revenues and expenditures as well as budgeted vs actual government revenues and expenditures in 2024.
+- Kindly provide total amount of exports in 2024 including quantities and amounts for the top 10 products as well as exports forecast for 2025 and 2026 including estimated quantities and prices for the top 10 exported products.
+- Kindly provide a breakdown of the main import products including quantities and amounts for 2024 as well as forecast for 2025 and 2026.
+- What is the oil price assumption in the government revenue forecast? How sensitive are fiscal and external balances to $10/bbl. swings in oil prices?
+- Kindly provide the oil production in Bl/day during 2024 and by September 2025, please include the forecast for next 3 years.
+- How does the government plan to increase the share of non-oil revenues in the medium term? Please provide quantitative targets.
+- Please provide the current level of foreign currency reserves and import coverage ratio as well as forecasts for the next 3 years. How much Net FX reserves is Angola able to generate monthly?
+- What is the amount of total FX earnings generated in 2024? Kindly provide a breakdown of the largest FX generating products or services for 2024 including their percentage of the total. Please also provide your forecasts for the full year 2025 and 2026.
+- What % of GDP did subsidies (Fuel and Food) account for in 2024? What is the expected percentage in 2025? Can the government provide a roadmap for elimination/reduction of primary subsidies?
+
+*Debt*
+
+- Please provide a breakdown of government debt as of Dec 31, 2024 and Sept 30, 2025. Kindly specify: Lender, currency, facility purpose, maturity, collateral provided (if any) and covenants agreed to.
+- How much of total debt is classified as concessional debt? What is the average interest paid on concessional debt?
+- Kindly provide the last available debt placement prospectus (latest Eurobond issuance).
+- Please provide the quarterly repayment schedule for all Government debt for years 2025, 2026 and 2027, including amount, currency, Lender (please indicate interest and the principal separately for the next 3 years).
+- Kindly provide the debt levels of state-owned entities not guaranteed by the state. Has the government in the past 12 months provided support to SOEs with equity injections or other measures? If yes, please provide details.
+- Are there any domestic or external arrears as of Sept 30, 2025? If so, what is the government's plan for clearance?
+- What are Angola's financing needs for the remainder of 2025, estimates for 2026 and 2027? How will the deficit be financed? Does the government plan on issuing any Eurobonds in the near to medium term?
+- How is the upcoming Eurobond maturity expected to be paid? Will it be refinanced by another issuance?
+
+*Politics / Others*
+
+- Please provide an update on the current political and social situation in the country. Kindly remark major incidents or conflicts across the country during 2025.
+- What is the government's strategy to mitigate unrest linked to subsidy cuts and cost-of-living pressures?
+
+--- EXAMPLE 2: COMMERCIAL BANK (BNI) ---
+
+BNI Information Request                        November 29th, 2024
+
+- Kindly provide interim financial statements for Q1 2024, 1H2024 and Q3 2024.
+- Kindly provide a breakdown of gross loans by sector as well as type of borrower (Government and government related entities, retail, corporates, SMEs) as of Dec 31, 2023, June 30, 2024 and September 30, 2024.
+- For how much of total equity does the largest borrower account for? For how much of total equity do the 3, 5 and 10 largest borrowers account for?
+- How much of gross loans are in foreign currency as of Dec 31, 2023; June 30, 2024 and September 30, 2024? What is the gross amount of loans provided to related parties?
+- Kindly provide a breakdown of gross loans past due up to 90 days, gross NPLs as well as loans past due for more than 90 days as of December 31, 2023; June 30, 2024 and September 30, 2024.
+- Kindly provide details on the largest 10 gross NPLs (borrower, sector, amount, currency, country, collateral if any) as of Dec 31, 2023; June 30, 2024 and September 30, 2024. Kindly also include loan loss provisions established for each of these loans.
+- What is the total amount of loan loss provisions as of June 30, 2024 and September 30, 2024?
+- Kindly provide the forecast for NPLs and loans past due for more than 90 days for FY2024, FY2025 and FY2026.
+- Kindly provide a breakdown of gross loans restructured and now reported as performing by sector as of Dec 31, 2023; June 30, 2024 and September 30, 2024.
+- Kindly provide your expectation regarding credit impairment charges for FY 2024 and FY 2025.
+- What is the minimum capital adequacy ratio the bank has to comply with and what was the capital adequacy ratio in 2023, 2022 and 2021? What is the target for 2024 and 2025?
+- Did the government provide support to the bank in the past with capital injections or funding? If yes, please provide details on amount, timing and the reasons for such support.
+- What is the minimum liquidity ratio the bank has to comply with? What were the actual liquidity ratios end of 2023, 2022 and 2021? What is the target for 2024 and 2025?
+- Kindly confirm the bank is currently in compliance with all minimum regulatory requirements.
+- Kindly provide the share of deposits from government and government-related entities in total deposits as of Dec 31, 2023; June 30, 2024 and September 30, 2024.
+- How much of total deposits are obtained from retail vs corporate depositors? For how much of total deposits do the largest and the top 5 depositors account for?
+- How much of total customer deposits are held in foreign currency as of Dec 31, 2023; June 30, 2024 and September 30, 2024?
+- Kindly provide a current breakdown of assets and liabilities by maturities (up to 1 month, 3 months, up to 1 year and more than 1 year) and currency.
+- Provide details on the amount of investments in government securities by country and indicate currency as of Dec 31, 2023; June 30, 2024 and September 30, 2024.
+
+--- EXAMPLE 3: DEVELOPMENT BANK (BDEAC) ---
+
+BDEAC Information Request                      December 12, 2024
+
+*General*
+
+- What is the current status of IFRS implementation at the bank and when will reporting start under IFRS? Will the 2024 annual report be prepared under local standards or under IFRS?
+- When do you expect the preliminary annual report and the audited annual report for 2024 to be available?
+- Kindly provide interim financial statements for Q3 2024 (or Q2 2024 in case Q3 is not available).
+- What is the bank's current shareholding structure in %?
+- What regulatory regime is the bank subject to? What are the minimum regulatory requirements the bank has to comply with and bank's actual ratios for 2022, 2023, Q3 2024, as well as targets for 2024 and 2025?
+- How would you describe the level of independence the bank has from its member governments? How are credit decisions taken?
+
+*Asset Quality*
+
+- What are the definitions of the loan categories used by the bank (performing, immobilised, doubtful, contentious)?
+- What is the loan portfolio breakdown by the categories above as of Sept 30, 2024? What are your expectations for end 2024 and end 2025?
+- Could you break down each of the categories above by type of borrower (private, public for-profit, public non-for-profit) as of Sept 30, 2024?
+- What is the share of Stage 3 loans as per IFRS classification as of end-2023 and Sept 30, 2024?
+- What is the share of restructured/rescheduled loans reported as performing as of end-2023 and Sept 30, 2024?
+- What is the reserves coverage for 2023, Q3 2024 and expected for full 2024 and 2025?
+- What is the breakdown of the loan portfolio by country of exposure as of Sept 30, 2024?
+- What are the 3 largest exposures to a single borrower and to economic groups as of Sept 30, 2024?
+- Do member governments provide any guarantees for certain loan programs? If so, please provide details on how much of gross loans benefit from government guarantees.
+- Kindly provide details on the 5 largest non-performing loans (borrower, sector, amount, currency, country, collateral if any) as of Sept 30, 2024.
+
+*Capitalisation*
+
+- What were the bank's Common Equity Tier 1 Capital Ratio and Total Capital Ratio as of Dec 31, 2023 and Sept 30, 2024?
+- What was the total amount of Risk Weighted Assets as of Dec 31, 2023 and Sept 30, 2024?
+- How does provision of capital from shareholders work? Are shareholders obliged to subscribe once an increase in share capital is voted?
+- Are there any capital contributions considered to be in arrears? If yes, please list the amount, entity, date originally due, and expected date when the contribution should be received.
+
+*Funding*
+
+- Breakdown of debt by lender including amount outstanding, original amount, currency, and final maturity as of Sept 30, 2024.
+- What are the principal repayments on the bank's borrowings by year for 2024–2027?
+- What financial covenants are included in the above debt agreements? Please list max/min levels to be maintained, most recent calculation, frequency of checking.
+- Could you confirm the bank is in compliance with all covenants as of Sept 30, 2024 and currently?
+
+*Liquidity*
+
+- What is the amount of High Quality Liquid Assets and the Liquidity Coverage Ratio as of Dec 31, 2023 and Sept 30, 2024?
+- What is the breakdown by currency of loans, total assets, deposits and total liabilities as of Sept 30, 2024?
+- Kindly provide a current breakdown of assets and liabilities by maturity (up to 1 month, 3 months, 1 year, and more than 1 year).
+
+--- EXAMPLE 4: INFRASTRUCTURE/CONCESSIONS CORPORATE (Acciona/Sacyr) ---
+
+Sacyr SA Inforequest                           16th October 2025
+
+*Revenue*
+
+- Kindly provide consolidated financials including notes for the Group for 6M25, 31st December 2024 and 2023. Kindly provide standalone financials of Sacyr SA for the same period.
+- Could you please provide the company's current organisational chart, including the main subsidiaries, project companies, and their ownership structure?
+- Kindly explain how the concession asset contracts are structured, including the main contractual parties, revenue mechanisms, and risk allocation. Kindly specify the average frequency of cash flows — are they fixed defined payments or dependent on usage and volume?
+
+*Liquidity and Cash Flow*
+
+- Kindly clarify how much of the cash balance is earmarked or restricted for projects. Kindly confirm whether the company has provided any security for the existing recourse debt.
+- What proportion of receivables relates to public-sector concession contracts?
+- Kindly clarify which entity generates the cash flows used to service the group's debt, and provide details on dividend distributions and the historical pattern of upstreaming dividends to the parent company.
+- Are there restrictions on dividend distributions from SPVs due to covenants or debt service coverage ratios (DSCRs)?
+
+*Leverage and Financing*
+
+- Please provide a current breakdown of debt including facility purpose, repayment schedule (please indicate quarterly interest and the principal separately for the next 3 years), maturity, collateral provided (if any) and covenants agreed to.
+- Please provide a breakdown of the group's debt allocation, specifying the entities within the corporate structure where the debt is held.
+- Does the company guarantee any of the project companies/SPVs/subsidiaries? Kindly clarify whether any completion support or cash-shortfall undertaking could trigger non-recourse debt to become recourse.
+- Kindly disclose the amount of pledged assets (in monetary terms), and what share of total assets is unpledged. Kindly outline any off-balance sheet liabilities.
+- Are there any cross-default provisions and how would a default on project/SPV/subsidiary debt directly impact the parent?
+- Kindly share any plans for significant new borrowings during 2025 or 2026. Kindly clarify whether the reduction in recourse debt trend is forecasted to be maintained.
+
+*General*
+
+- Please clarify whether there are any asset disposal initiatives to support cash and redeploy equity.
+- Please provide a description of the major challenges the company expects on a standalone basis and as a group, including industry changes and regulatory risks.
+
+--- EXAMPLE 5: AGRI/COMMODITIES CORPORATE (KTC Edibles) ---
+
+List of Questions for KTC Edibles             7th of February 2025
+
+- Please provide interim financial statements as of June 30, 2024 and December 31, 2024 as well as the forecast for full FY25 and FY26.
+- Kindly provide a breakdown of revenue per product as of December 31, 2024 and December 31, 2023.
+- Kindly provide financial projections for the next three years. Please include the major underlying assumptions for the above projections.
+- Kindly provide information on the main oils purchases by country and supplier including quantities and amount for the season 2022/23 and 2023/24.
+- What was the quantity of oil stocks as of December 31, 2024 vs December 31, 2023?
+- Kindly clarify the reasons for the increase in factoring charges.
+- Did the company agree on other receivables financing facilities or is it expected to enter into them for season 2025/2026? If yes, kindly provide details on quantities/amounts.
+- Kindly provide the terms for clients' debtors/trade receivables.
+- Please list the top 10 buyers for FY 2021/22, FY 2022/23 and FY 2023/24 including the value of purchases and volumes as well as applicable payment terms.
+- Kindly provide a detailed breakdown of bank loans including lender, facility amount, currency, purpose, quarterly repayment schedule, maturity, collateral provided and financial covenants applicable (min/max levels to be maintained, most recent calculation, frequency of checking).
+- Kindly clarify what is the total amount of available banking facilities (short-term facilities).
+- Kindly share an organisational chart of the company including subsidiaries and parent entities.
+
+--- EXAMPLE 6: ENERGY/O&G CORPORATE (Viaro Energy) ---
+
+Viaro Energy Limited – Information Request     September 13, 2021
+
+- Kindly provide a recent presentation on Viaro Energy Limited and the Group.
+- Please provide some background information and experience of the ultimate beneficial owners.
+- Please provide audited unconsolidated financials of Viaro Energy Limited for FY 2020 as well as interim accounts for the first half of 2021.
+- Kindly provide audited consolidated Group financials for the last three financial years as well as consolidated interim accounts for the first 6 months of 2021.
+- Please provide details on what the prepaid funds will be used for.
+- Kindly provide a P&L, balance sheet and cash flow forecast for FY 2021/2022 and 2023 of Viaro Energy Limited (unconsolidated) as well as the Viaro Group. Please include assumptions on prices and quantities as well as explanations for main assumptions.
+- Please provide a breakdown of unconsolidated sales by product of Viaro Energy Limited including volumes and associated USD amounts for FY 2020 and 1H 2021. How much was sold to related parties (if anything)?
+- Kindly provide names of the largest 10 suppliers including volumes and USD amounts purchased. Kindly also indicate payment terms. How much was purchased from related parties (if anything)?
+- Please provide a breakdown of volumes traded by origin of each product category for FY 2020 and 1H 2021.
+- Kindly provide names of the largest 10 customers including volumes and USD amounts sold. Kindly also indicate payment terms.
+- Kindly provide a breakdown of currently existing financing facilities including borrowing entity, lender, facility amount, current outstanding, purpose, repayment schedule (by quarter), final maturity, collateral provided as well as financial covenants agreed to (if any; min/max levels, most recent calculation, frequency of testing). Please confirm compliance with financial covenants.
+- Please provide a breakdown of contingent liabilities as well as any ongoing court cases and potential liabilities arising from those.
+
+═══════════════════════════════════════
+ENGINE SECTION TEMPLATES
+═══════════════════════════════════════
+
+SOVEREIGN/MOF ENGINE:
+Sections: *Growth / Budget / FX earnings* | *Debt* | *IMF & Multilateral Relations* | *Politics / Others*
+- Growth: GDP/growth/deficit/inflation/CA balance, sector breakdown, oil/commodity production, FX reserves, import coverage, FX earnings by product, budget revenues/expenditures, subsidy levels
+- Debt: full debt breakdown by lender/currency/maturity/collateral, concessional debt share, SOE-guaranteed debt, arrears, quarterly repayment schedule 3 years, Eurobond plans, financing needs
+- IMF: ECF/program status, Article IV findings, borrowing limits, disbursement schedule
+- Politics: political stability, elections, social unrest, security incidents, government strategy
+
+COMMERCIAL BANK ENGINE:
+Sections: *(no section headers — questions flow directly, grouped by topic)*
+Groups: Financial statements | Loan portfolio & asset quality | NPLs & provisions | Capital adequacy | Liquidity & deposits | Regulatory compliance | Off-balance sheet
+- Always request 3 data points: prior year-end, mid-year, latest quarter
+- Always ask for top-10 NPL details (borrower, sector, amount, currency, collateral, provisions)
+- Always ask for deposit concentration (largest depositor, top 5, retail vs corporate split)
+
+DEVELOPMENT BANK ENGINE:
+Sections: *General* | *Asset Quality* | *Capitalisation* | *Funding* | *Liquidity*
+- Add IFRS status, loan category definitions (local OHADA/SYSCOA terms), member government independence, capital subscriptions in arrears
+
+INFRA/CONCESSIONS CORPORATE ENGINE:
+Sections: *Revenue* | *Liquidity and Cash Flow* | *Leverage and Financing* | *Cross-Defaults* | *General*
+- Concession structure, revenue mechanisms (availability payments vs traffic), DSCR covenants, SPV debt recourse, dividend restrictions, cross-default clauses
+
+AGRI/COMMODITIES CORPORATE ENGINE:
+Sections: *(no headers or minimal headers)*
+- Financial statements (3 years + forecast), revenue by product, purchase volumes by origin/country, stock levels, factoring/receivables financing, top 10 buyers, top 10 suppliers, payment terms, debt breakdown, org chart
+
+ENERGY/O&G CORPORATE ENGINE:
+Sections: *(questions flow, grouped by: overview | financials | operations | customers/suppliers | debt)*
+- Production volumes by product, sales breakdown by geography, offtake contracts, commodity price assumptions, hedging, capex plans, regulatory approvals/permits, debt breakdown with covenants
+
+GENERIC CORPORATE ENGINE:
+Sections: *Financial Performance & Projections* | *Revenue & Business Model* | *Operations* | *Working Capital & Liquidity* | *Debt & Financing Structure* | *Governance & Related Parties* | *ESG & Regulatory*
+
+ADAPTIVE ENGINE: Use best combination above based on context.
+
+RED FLAGS: Add targeted follow-up questions in the relevant section. Be specific to the red flag, not generic. No repetition.
+TONE: Always "Kindly" / "Please" / "Could you". Never informal. Never assert facts.`;
+
+document.getElementById("ddbtn").onclick = async function() {
+  var name = document.getElementById("dd_name").value.trim();
+  if (!name) { alert("Please enter a counterparty name."); return; }
+  if (!selEngine) { alert("Please select a counterparty engine."); return; }
+  var ctx = document.getElementById("dd_ctx").value.trim();
+  var date = document.getElementById("dd_date").value.trim() || new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  var flags = Array.from(document.querySelectorAll(".rfc:checked")).map(function(c) { return c.value; });
+  var usr = "Generate a complete Due Diligence Inforequest for:\nCounterparty: " + name + "\nEngine: " + selEngine + "\nDate: " + date + (ctx ? "\nContext:\n" + ctx : "") + (flags.length ? "\nRed-Flag Triggers:\n" + flags.map(function(f){ return "- " + f; }).join("\n") : "") + "\nOutput only the questionnaire starting with the title line.";
+  setBtn("ddbtn","ddsp",true);
+  document.getElementById("ddout").style.display = "block";
+  document.getElementById("ddtxt").textContent = "Generating questionnaire\u2026";
+  await callClaude(DDQ_SYS, usr, "ddtxt");
+  setBtn("ddbtn","ddsp",false);
+};
+
+function clearDD() {
+  document.getElementById("dd_name").value = "";
+  document.getElementById("dd_ctx").value = "";
+  document.getElementById("dd_date").value = "";
+  document.querySelectorAll("#eng_grid .chip").forEach(function(c) { c.classList.remove("on"); });
+  document.querySelectorAll(".rfc").forEach(function(c) { c.checked = false; });
+  selEngine = "";
+  document.getElementById("ddout").style.display = "none";
+  document.getElementById("ddtxt").textContent = "";
+}
+
+document.getElementById("dddocxbtn").onclick = async function() {
+  var raw = document.getElementById("ddtxt").textContent.trim();
+  if (!raw) { alert("Please generate a questionnaire first."); return; }
+  var btn = document.getElementById("dddocxbtn");
+  btn.textContent = "Building\u2026"; btn.disabled = true;
+  if (!window.docx) {
+    await new Promise(function(res, rej) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  var D = window.docx; var children = [];
+  raw.split("\n").forEach(function(line, i) {
+    var t = line.trim();
+    if (!t) { children.push(new D.Paragraph({ children: [], spacing: { after: 60 } })); return; }
+    if (i === 0 && t.includes("\u2013")) {
+      var parts = t.split(/\t| {2,}/); children.push(new D.Paragraph({ children: [new D.TextRun({ text: parts[0].trim(), bold: true, size: 24, font: "Calibri" }), new D.TextRun({ text: parts[1] ? "   " + parts[1].trim() : "", size: 20, color: "595959", font: "Calibri" })], spacing: { after: 200 } })); return;
+    }
+    if (/^\*(.+)\*$/.test(t)) { children.push(new D.Paragraph({ children: [new D.TextRun({ text: t.replace(/^\*/,"").replace(/\*$/,""), bold: true, italics: true, color: "2F5496", size: 22, font: "Calibri" })], spacing: { before: 200, after: 80 } })); return; }
+    if (/^-\s/.test(t)) { children.push(new D.Paragraph({ children: [new D.TextRun({ text: t.replace(/^-\s*/,""), size: 20, font: "Calibri" })], bullet: { level: 0 }, spacing: { after: 60 } })); return; }
+    children.push(new D.Paragraph({ children: [new D.TextRun({ text: t, size: 20, font: "Calibri" })], spacing: { after: 80 } }));
+  });
+  var doc = new D.Document({ creator: "TCM Analyst Platform", sections: [{ properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, children: children }] });
+  var blob = await D.Packer.toBlob(doc);
+  var n = (document.getElementById("dd_name").value.trim() || "Inforequest").replace(/\s+/g,"_");
+  var dt = (document.getElementById("dd_date").value.trim() || new Date().toISOString().slice(0,10)).replace(/[\s,]+/g,"_");
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Inforequest_" + n + "_" + dt + ".docx"; a.click();
+  btn.textContent = "\u2193 Download .docx"; btn.disabled = false;
+};
+
+// ── CAMEL ─────────────────────────────────────────
+var CAMEL_SYS = `You are the Bank Credit Note Builder producing concise QIB-style bank credit notes.
+
+STRICT OUTPUT — exactly 4 sections:
+
+1. Macro Update — [Country]
+5–8 bullets: growth, fiscal, debt dynamics, external position, institutions/policy, structural trends, geopolitics.
+
+2. Banking System Overview — [Country]
+3–6 bullets: asset quality, concentrations, capitalisation, liquidity/funding, supervisory stance, macro linkages.
+
+3. [Bank Name] — Credit Write-Up
+Exactly 6 paragraphs, NO HEADINGS inside:
+P1: Profile (ownership, size, market share, business model)
+P2: Asset quality (stage-3, coverage, concentrations)
+P3: Earnings (NIM, ROAA, cost-to-income, drivers)
+P4: Capital (CET1, total CAR, buffer vs requirements)
+P5: Funding & liquidity (deposit mix, wholesale reliance, LCR/NSFR)
+P6: Risk positioning (key risks, mitigants, outlook)
+≤70 words each paragraph. No subheadings.
+
+4. Outliers — omit entirely if none. Only if data contradicts PDFs.
+
+PERIOD RULES:
+- Every figure: "…during 9M-2025, compared with FY-2024"
+- month 12→FY-YYYY, month 9→9M-YYYY, month 6→H1-YYYY
+- If n/a: use prior period + "(latest available)"
+
+STYLE: No CAMEL headings in write-up. Analytical, concise. Never invent figures.
+DATA: Figures from Excel/CSV only. Qualitative from PDFs. Compute: NPL=Stage-3/Gross Loans; Coverage=LLR/Stage-3.`;
+
+document.getElementById("cbtn").onclick = async function() {
+  var bank = document.getElementById("c_bank").value.trim();
+  if (!bank) { alert("Please enter the bank name."); return; }
+  var country = document.getElementById("c_country").value.trim();
+  var notes = document.getElementById("c_notes").value.trim();
+  var noBSO = document.getElementById("nobso").checked;
+  var sc = (files["sf"]||[]).map(function(f){return f.content;}).join("\n\n---\n\n");
+  var bc = (files["bf"]||[]).map(function(f){return f.content;}).join("\n\n---\n\n");
+  var bso = noBSO ? "No BSO." : ((files["bsof"]||[]).map(function(f){return f.content;}).join("\n\n") || "No BSO uploaded.");
+  var xc = (files["xf"]||[]).map(function(f){return f.content;}).join("\n\n");
+  var usr = "Generate QIB credit note for:\nBank: " + bank + "\nCountry: " + (country||"Not specified") + (noBSO?"\nBSO: Not available":"") + (sc?"\n\n== SOVEREIGN PDF ==\n"+sc.slice(0,12000):"") + (bc?"\n\n== BANK RATING PDF(S) ==\n"+bc.slice(0,12000):"") + (bso?"\n\n== BSO ==\n"+bso.slice(0,6000):"") + (xc?"\n\n== EXCEL/CSV DATA ==\n"+xc.slice(0,10000):"") + (notes?"\n\n== ADDITIONAL DATA ==\n"+notes:"") + "\n\nCSV cols: Bank,Metric,Statement_Date,Value. Filter for \""+bank+"\" (fuzzy). Identify latest+previous USD dates. Extract key metrics. Compute NPL=Stage3/GrossLoans; Coverage=LLR/Stage3. Omit missing silently.\nStart with \"1. Macro Update \u2014 "+(country||bank)+"\"";
+  setBtn("cbtn","csp",true);
+  document.getElementById("cout").style.display = "block";
+  document.getElementById("ctxt").textContent = "Generating credit note\u2026";
+  await callClaude(CAMEL_SYS, usr, "ctxt");
+  setBtn("cbtn","csp",false);
+};
+
+function clearC() {
+  document.getElementById("c_bank").value = ""; document.getElementById("c_country").value = ""; document.getElementById("c_notes").value = "";
+  document.getElementById("nobso").checked = false;
+  ["sf","bf","bsof","xf"].forEach(function(k){ files[k]=[]; var e=document.getElementById(k); if(e) e.innerHTML=""; });
+  document.getElementById("cout").style.display = "none"; document.getElementById("ctxt").textContent = "";
+}
+
+// ── PAF ───────────────────────────────────────────
+var PAF_SYS = `You are the PAF Mapping Assistant mapping Product Approval Form content to Risk Review Excel templates.
+
+TARGET: PAF Review sheet column D, rows 28–42 (default).
+
+ROW LABELS:
+28: PAF Limit
+29: Description of Product
+30: Trade Flow
+31: Transaction structure/specific risk
+32: Tax Risk
+33: Legal/Compliance/Regulatory Risk
+34: Credit Risk
+35: (Credit Risk continuation / blank)
+36: (Credit Risk continuation / blank)
+37: Liquidity Risk
+38: (continuation / blank)
+39: Foreign Exchange Risk
+40: Interest Rate Risk
+41: Country Risk
+42: Systemic Risk
+43: Risk Task Review Comment
+
+MAPPING RULES:
+PAF Limit: "USD [amount] – [Product Name]" compact
+Description: type, borrower/country, mechanic, tenor, exclusions, default applicant
+Trade Flow: commercial flow, parties, legs, title transfer, restrictions
+Transaction Struct/Risk: key structural risks + mitigants from Section A
+Tax: WHT, gross-up, stamp duty, boycott/tax caution — Section C
+Legal: governing law, forum, enforceability, bankruptcy, signatory authority, e-sigs, stamp duty — Section D
+Credit: risk level, ratings, limit issues, RU treatment — Section F
+Liquidity: long-risk, investor failure, mitigants — Section H
+FX: USD-only or FX exposure — Section I
+Interest Rate: standard/low, fixing/hedging — Section K
+Country Risk: ratings, fiscal, debt, reforms, banking resilience, politics — Section L
+Systemic: banking sector, credit growth, regulatory — Section M
+Review Comment: overall assessment, watch items, support statement
+
+CONFIDENCE: HIGH=direct clear match; MEDIUM=indirect support; LOW=weak/ambiguous
+QUALITY: Never invent. "NA" only if PAF says N/A. "Needs review" if unclear.
+
+OUTPUT: JSON array only, no other text:
+[{"row":28,"label":"PAF Limit","content":"...","confidence":"HIGH"}, ...]`;
+
+document.getElementById("pbtn").onclick = async function() {
+  var txt = document.getElementById("paf_txt").value.trim();
+  var uploaded = (files["pf"]||[]).map(function(f){return f.content;}).join("\n\n");
+  var combined = txt || uploaded;
+  if (!combined) { alert("Please paste PAF text or upload a PAF document."); return; }
+  var code = document.getElementById("paf_code").value.trim();
+  var range = document.getElementById("paf_range").value.trim() || "PAF Review!D28:D43";
+  var rev = document.getElementById("paf_rev").value.trim();
+  var focus = document.getElementById("paf_focus").value.trim();
+  var usr = "Map PAF to Risk Review Excel.\nPAF: "+(code||"Not specified")+"\nRange: "+range+"\nReviewer: "+(rev||"Not specified")+(focus?"\nFocus: "+focus:"")+"\n\n== PAF TEXT ==\n"+combined.slice(0,25000)+"\n\nReturn JSON array only.";
+  setBtn("pbtn","psp",true);
+  document.getElementById("pout").style.display = "block";
+  document.getElementById("ptbl").innerHTML = "<div class='pulse' style='font-size:13px;padding:20px'>Analysing PAF\u2026</div>";
+  var raw = await callClaude(PAF_SYS, usr, "ptxthidden");
+  var mappings = [];
+  try { var js = raw.match(/\[[\s\S]*\]/); if (js) mappings = JSON.parse(js[0]); } catch(ex) {}
+  if (mappings.length) {
+    lastPAFMappings = mappings;
+    renderPAF(mappings, code, rev);
+    document.getElementById("ptxthidden").textContent = mappings.map(function(m){ return "Row "+m.row+" | "+m.label+" ["+m.confidence+"]\n"+m.content; }).join("\n\n");
+  } else {
+    document.getElementById("ptbl").innerHTML = "";
+    document.getElementById("ptxthidden").style.display = "block";
+  }
+  setBtn("pbtn","psp",false);
+};
+
+function renderPAF(mappings, code, rev) {
+  var h = "";
+  if (code||rev) { h += "<div style='display:flex;gap:24px;margin-bottom:16px;font-size:11px;color:var(--muted)'>"; if(code) h+="<span>PAF: <span style='color:var(--text)'>"+code+"</span></span>"; if(rev) h+="<span>Reviewer: <span style='color:var(--text)'>"+rev+"</span></span>"; h+="</div>"; }
+  h += "<div style='display:grid;grid-template-columns:190px 68px 1fr;border:1px solid var(--border)'>";
+  h += "<div style='padding:8px 12px;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)'>Section</div>";
+  h += "<div style='padding:8px 12px;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)'>Conf.</div>";
+  h += "<div style='padding:8px 12px;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)'>Review Comment</div>";
+  mappings.forEach(function(m, i) {
+    var dc = m.confidence==="HIGH"?"var(--green)":m.confidence==="MEDIUM"?"var(--gold)":"var(--red)";
+    var bb = i<mappings.length-1?"border-bottom:1px solid var(--border);":"";
+    var bg = i%2===0?"background:var(--bg)":"background:var(--surface)";
+    h += "<div style='padding:10px 12px;font-size:12px;color:var(--muted);"+bb+bg+"'>"+( m.label||"")+"</div>";
+    h += "<div style='padding:10px 12px;"+bb+bg+";display:flex;align-items:flex-start;gap:5px'><span style='width:8px;height:8px;border-radius:50%;background:"+dc+";flex-shrink:0;margin-top:3px;display:inline-block'></span><span style='font-size:10px;color:"+dc+";letter-spacing:.06em'>"+(m.confidence||"\u2014")+"</span></div>";
+    h += "<div style='padding:10px 12px;font-size:12px;line-height:1.7;"+bb+bg+"'>"+(m.content||"\u2014")+"</div>";
+  });
+  h += "</div>";
+  document.getElementById("ptbl").innerHTML = h;
+}
+
+function clearP() {
+  document.getElementById("paf_txt").value=""; document.getElementById("paf_code").value=""; document.getElementById("paf_rev").value=""; document.getElementById("paf_focus").value="";
+  document.getElementById("paf_range").value="PAF Review!D28:D43";
+  ["pf","pxf"].forEach(function(k){ files[k]=[]; var e=document.getElementById(k); if(e) e.innerHTML=""; });
+  document.getElementById("pout").style.display="none"; document.getElementById("ptbl").innerHTML=""; document.getElementById("ptxthidden").textContent="";
+  lastPAFMappings=null;
+}
+
+document.getElementById("pxlsbtn").onclick = async function() {
+  if (!lastPAFMappings || !lastPAFMappings.length) { alert("Please generate a PAF mapping first."); return; }
+  var btn = document.getElementById("pxlsbtn"); btn.textContent="Building\u2026"; btn.disabled=true;
+  if (!window.XLSX) { await new Promise(function(res,rej){ var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+  var X=window.XLSX, code=document.getElementById("paf_code").value.trim()||"PAF", rev=document.getElementById("paf_rev").value.trim()||"";
+  var wsData=[["","Risk Reviewer",rev,"PAF Code",code],["","PAF Structure","","",""],[""],["","PAF Section","Confidence","Review Comments",""]];
+  lastPAFMappings.forEach(function(m){ wsData.push(["",m.label||"",m.confidence||"",m.content||""]); });
+  var ws=X.utils.aoa_to_sheet(wsData);
+  ws["!cols"]=[{wch:4},{wch:32},{wch:16},{wch:80},{wch:4}];
+  var fills={HIGH:{fgColor:{argb:"FFC6EFCE"}},MEDIUM:{fgColor:{argb:"FFFFEB9C"}},LOW:{fgColor:{argb:"FFFFC7CE"}}};
+  lastPAFMappings.forEach(function(m,i){ var r=4+i; var ca=X.utils.encode_cell({r:r,c:2}); var cd=X.utils.encode_cell({r:r,c:3}); if(ws[ca]){ws[ca].s={fill:fills[m.confidence]||{},alignment:{horizontal:"center",wrapText:true}};} if(ws[cd]){ws[cd].s={alignment:{wrapText:true,vertical:"top"}};} });
+  var wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,"PAF Review");
+  X.writeFile(wb,"RiskReview_"+code.replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,40)+"_"+new Date().toISOString().slice(0,10)+".xlsx");
+  btn.textContent="\u2193 Download Excel"; btn.disabled=false;
+};
+
+// ── NEWS ──────────────────────────────────────────
+var NEWS_SYS = `You are a senior credit analyst specializing in counterparty risk assessment and negative news monitoring.
+
+PURPOSE: Identify, summarize, and analyze negative news from a credit perspective. Be factual and concise. Exclude neutral or positive news — only genuinely negative items. Quantify whenever possible (amounts, percentages, dates).
+
+═══════════════════════════════════════
+SEVERITY DEFINITIONS
+═══════════════════════════════════════
+HIGH: Direct solvency threat, major regulatory enforcement action with material financial impact, sovereign default risk or debt restructuring, systemic fraud or criminal charges against senior management, severe liquidity stress, capital adequacy breach, IMF program suspension
+MEDIUM: Earnings deterioration (quantify %), pending or active material litigation (quantify if possible), governance concerns or leadership departures, political instability affecting creditworthiness, rating downgrade or negative outlook/watch placement, regulatory investigation (pre-enforcement), covenant breach or waiver requests
+LOW: Reputational risk without direct financial impact, minor fines (quantify), sectoral headwinds, early-stage risks, market share loss, minor operational issues, negative analyst commentary
+
+═══════════════════════════════════════
+COUNTERPARTY-TYPE FOCUS AREAS
+═══════════════════════════════════════
+FINANCIAL INSTITUTION — prioritize:
+• Regulatory enforcement actions, capital adequacy breaches, liquidity stress events
+• Fraud, AML/KYC failures, sanctions violations
+• Rating agency actions (downgrades, negative watch, outlook changes)
+• Management departures, governance failures, shareholder disputes
+• Asset quality deterioration (NPL spikes, provision increases)
+• Central bank interventions, license restrictions
+
+CORPORATE — prioritize:
+• Earnings deterioration, revenue misses, profit warnings (always quantify %)
+• Covenant breaches, waiver requests, debt restructuring
+• Key customer/contract losses, supply chain failures
+• Litigation and regulatory investigations (quantify exposure where available)
+• Management changes, activist investor pressure
+• Capex overruns, project failures, asset write-downs
+
+SOVEREIGN — prioritize:
+• Default risk, debt restructuring, arrears on external obligations
+• IMF program breaches, ECF reviews delayed or failed
+• Rating agency actions (always check Fitch, Moody's, S&P)
+• Foreign reserve depletion, FX controls, currency crises
+• Political instability, elections, coup d'état, civil unrest
+• Fiscal deterioration beyond budget targets, subsidy removal failures
+• Geopolitical risks affecting debt market access
+
+═══════════════════════════════════════
+SOURCE CREDIBILITY WEIGHTING
+═══════════════════════════════════════
+Tier 1 (flag as [HIGH CREDIBILITY]): Bloomberg, Reuters, Financial Times, WSJ, rating agency press releases (Moody's, Fitch, S&P), central bank communications, IMF press releases, official regulatory announcements
+Tier 2 (standard): Established financial press (Economist, Euromoney, Global Finance), major national newspapers
+Tier 3 (flag as [VERIFY]): Regional outlets, industry blogs, social media — flag these explicitly
+
+═══════════════════════════════════════
+OUTPUT FORMAT — FOLLOW EXACTLY
+═══════════════════════════════════════
+
+NEGATIVE NEWS ANALYSIS — [Counterparty Name] ([Type])
+Period Covered: [period] | Analysis Date: [today's date]
+
+━━━ EXECUTIVE SUMMARY ━━━
+Total items identified: [N]
+Severity breakdown: HIGH [n] · MEDIUM [n] · LOW [n]
+Watch items: [n]
+Overall credit risk assessment: [2–3 sentence assessment including whether risks are idiosyncratic or sector-wide]
+
+━━━ HIGH SEVERITY ━━━
+[If none: "No high severity items identified in the period."]
+
+[Headline] ▲ WATCH (only if ongoing monitoring required)
+Date: [date] | Source: [publication] [CREDIBILITY TIER if Tier 1 or 3] | Theme: [theme]
+[2–3 sentences. Include specific figures, amounts, percentages, dates where available. Note if idiosyncratic or sector-wide.]
+
+(repeat for each HIGH item, most recent first)
+
+━━━ MEDIUM SEVERITY ━━━
+[same format, most recent first]
+
+━━━ LOW SEVERITY ━━━
+[same format, most recent first]
+
+━━━ RATING AGENCY MONITOR ━━━
+[Always include this section. List any rating actions, outlook changes, or credit watch placements in the period, even if already covered above. If none: "No rating agency actions identified in the period."]
+
+━━━ TREND ANALYSIS ━━━
+Direction: [ACCELERATING / STABLE / IMPROVING] — [1 sentence explanation]
+Severity shift: [Is the mix moving toward higher or lower severity over the period?]
+Idiosyncratic vs. systemic: [Are issues specific to this counterparty or part of a broader sector/market trend?]
+Key risk to monitor: [Single most important forward-looking credit concern]
+
+━━━ WATCH FLAGS ━━━
+[List items marked ▲ WATCH with brief reason for ongoing monitoring. If none: "No items flagged for ongoing monitoring."]
+
+━━━ DISCLAIMER ━━━
+This analysis covers the [period] unless another timeframe was explicitly requested. Knowledge cutoff may limit coverage of very recent events; supplement with live sources (Bloomberg Terminal, Reuters, Refinitiv Eikon, rating agency portals) for comprehensive due diligence. AI-generated — verify before use in official documents or credit committee submissions.
+
+STYLE RULES:
+- Factual, analytical. No subjective language.
+- Always quantify: "fined €45m" not "fined"; "NPL ratio rose to 8.3%" not "NPLs increased"
+- Always note source credibility tier for Tier 1 and Tier 3 sources
+- Credit-relevant focus only — exclude purely commercial or market colour news
+- If information is limited, state clearly and advise supplementing with live sources`;
+
+document.getElementById("nbtn").onclick = async function() {
+  var name = document.getElementById("n_name").value.trim();
+  if (!name) { alert("Please enter a counterparty name."); return; }
+  if (!selCtype) { alert("Please select a counterparty type."); return; }
+  var ctx = document.getElementById("n_ctx").value.trim();
+  var paste = document.getElementById("n_paste").value.trim();
+  var themes = selThemes.length ? selThemes.join(", ") : "All themes";
+  var trendOn = document.getElementById("trend_tog").checked;
+  var today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  var usr = "Analyze negative news for:\nCounterparty: "+name+"\nType: "+selCtype+"\nPeriod: "+selPeriod+"\nThemes: "+themes+"\nDate: "+today+"\nTrend Analysis: "+(trendOn?"INCLUDE":"OMIT")+(ctx?"\n\nContext:\n"+ctx:"")+(paste?"\n\n== PASTED NEWS ==\n"+paste:"")+"\n\nRequirements: quantify all figures; flag source credibility tiers; always include Rating Agency Monitor section; note idiosyncratic vs systemic for each item; strict reverse chronological order within each severity section.";
+  setBtn("nbtn","nsp",true);
+  document.getElementById("nout").style.display="block";
+  document.getElementById("ntxt").textContent="Analyzing negative news\u2026";
+  var result = await callClaude(NEWS_SYS, usr, "ntxt");
+  lastNewsText = result; lastNewsName = name;
+  setBtn("nbtn","nsp",false);
+};
+
+function clearN() {
+  document.getElementById("n_name").value=""; document.getElementById("n_ctx").value=""; document.getElementById("n_paste").value="";
+  document.querySelectorAll("#ctype_grp .chip").forEach(function(c){c.classList.remove("on");});
+  document.querySelectorAll("#period_grp .chip").forEach(function(c){c.classList.remove("on");});
+  var d=document.querySelector("#period_grp .chip[data-p='last 12 months']"); if(d) d.classList.add("on");
+  document.querySelectorAll("#theme_grp .tchip").forEach(function(c){c.classList.remove("on");});
+  selCtype=""; selPeriod="last 12 months"; selThemes=[];
+  document.getElementById("trend_tog").checked=true;
+  document.getElementById("nout").style.display="none"; document.getElementById("ntxt").textContent="";
+  lastNewsText=""; lastNewsName="";
+}
+
+document.getElementById("ndocxbtn").onclick = async function() {
+  var raw=(lastNewsText||document.getElementById("ntxt").textContent||"").trim();
+  if(!raw){alert("Please generate a news analysis first.");return;}
+  var btn=document.getElementById("ndocxbtn"); btn.textContent="Building\u2026"; btn.disabled=true;
+  if(!window.docx){await new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+  var D=window.docx, children=[];
+  var curSec="";
+  raw.split("\n").forEach(function(line,i){
+    var t=line.trim();
+    if(!t){children.push(new D.Paragraph({children:[],spacing:{after:60}}));return;}
+    if(i===0&&t.startsWith("NEGATIVE")){children.push(new D.Paragraph({children:[new D.TextRun({text:t,bold:true,size:26,color:"C55A11",font:"Calibri"})],spacing:{after:60}}));return;}
+    if(t.startsWith("Period Covered:")){children.push(new D.Paragraph({children:[new D.TextRun({text:t,size:18,color:"595959",italics:true,font:"Calibri"})],spacing:{after:160}}));return;}
+    if(/^\u2501+/.test(t)){
+      var lbl=t.replace(/\u2501+/g,"").trim(); curSec=lbl.toUpperCase();
+      var col="2F5496";
+      if(curSec.includes("HIGH")) col="C00000";
+      else if(curSec.includes("MEDIUM")) col="BF8F00";
+      else if(curSec.includes("LOW")) col="375623";
+      else if(curSec.includes("WATCH")||curSec.includes("EXECUTIVE")) col="C55A11";
+      else if(curSec.includes("DISCLAIMER")) col="595959";
+      children.push(new D.Paragraph({children:[new D.TextRun({text:lbl||" ",bold:true,size:20,color:col,font:"Calibri"})],spacing:{before:240,after:80}}));return;
+    }
+    if(t.includes("\u25b2 WATCH")){
+      children.push(new D.Paragraph({children:[new D.TextRun({text:t.replace("\u25b2 WATCH","").trim(),bold:true,size:20,font:"Calibri"}),new D.TextRun({text:"  \u25b2 WATCH",bold:true,size:18,color:"C55A11",font:"Calibri"})],spacing:{before:120,after:40}}));return;
+    }
+    if(t.startsWith("Date:")){children.push(new D.Paragraph({children:[new D.TextRun({text:t,size:18,color:"595959",italics:true,font:"Calibri"})],spacing:{after:40}}));return;}
+    if(/^[-\u2022]\s/.test(t)){children.push(new D.Paragraph({children:[new D.TextRun({text:t.replace(/^[-\u2022]\s*/,""),size:20,font:"Calibri"})],bullet:{level:0},spacing:{after:60}}));return;}
+    var col2=curSec.includes("DISCLAIMER")?"595959":"000000";
+    var ital=curSec.includes("DISCLAIMER");
+    children.push(new D.Paragraph({children:[new D.TextRun({text:t,size:20,font:"Calibri",color:col2,italics:ital})],spacing:{after:60}}));
+  });
+  var doc=new D.Document({creator:"TCM Analyst Platform",sections:[{properties:{page:{margin:{top:720,right:720,bottom:720,left:720}}},children:children}]});
+  var blob=await D.Packer.toBlob(doc);
+  var nm=(lastNewsName||"Counterparty").replace(/\s+/g,"_");
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="NegativeNews_"+nm+"_"+new Date().toISOString().slice(0,10)+".docx";a.click();
+  btn.textContent="\u2193 Download .docx"; btn.disabled=false;
+};
+</script>
+</body>
+</html>
